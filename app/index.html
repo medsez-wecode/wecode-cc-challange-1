@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meetup Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'">
+<style>
+:root {
+  /* Layout: one narrow working column, like a small internal tool. Type carries the hierarchy;
+     the build colour says whose version of the app this is; the bars show the real counts. */
+  --paper: #F3F5F8;
+  --surface: #FFFFFF;
+  --ink: #131A24;
+  --muted: #586273;
+  --line: #D2D8E2;
+  --accent-a: #2A5CAA;
+  --accent-a-soft: #E4ECF8;
+  --accent-b: #B0531A;
+  --accent-b-soft: #FAEADD;
+  --on-accent: #FFFFFF;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1319;
+    --surface: #171C24;
+    --ink: #E8ECF2;
+    --muted: #9AA5B5;
+    --line: #2E3644;
+    --accent-a: #8DB4F2;
+    --accent-a-soft: #1B2A44;
+    --accent-b: #F0A56C;
+    --accent-b-soft: #3B2716;
+    --on-accent: #0F1319;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1319;
+  --surface: #171C24;
+  --ink: #E8ECF2;
+  --muted: #9AA5B5;
+  --line: #2E3644;
+  --accent-a: #8DB4F2;
+  --accent-a-soft: #1B2A44;
+  --accent-b: #F0A56C;
+  --accent-b-soft: #3B2716;
+  --on-accent: #0F1319;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  --accent: var(--accent-a);
+  --accent-soft: var(--accent-a-soft);
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+}
+body[data-build="B"] {
+  --accent: var(--accent-b);
+  --accent-soft: var(--accent-b-soft);
+}
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 28px 16px 40px;
+  display: grid;
+  gap: 20px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.masthead h1 {
+  margin: 2px 0 0;
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.build {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+}
+.switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 3px;
+  gap: 3px;
+}
+.switch button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 7px 14px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+.switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.build small {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.lede { margin: 0; max-width: 60ch; color: var(--ink); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.votes { display: grid; gap: 14px; }
+.rows { display: grid; gap: 10px; }
+.row {
+  display: grid;
+  grid-template-columns: 7.2rem auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.row label { font-weight: 600; }
+.stepper { display: inline-flex; align-items: center; gap: 6px; }
+.stepper button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.stepper button:hover { border-color: var(--accent); }
+.stepper input {
+  width: 4.2rem;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 160ms ease-out;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.push { margin-left: auto; }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.hint { margin: 0; font-size: 13px; color: var(--muted); }
+
+.result { display: grid; gap: 6px; border-left: 4px solid var(--accent); }
+.result p { margin: 0; }
+#result { font-size: 22px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+#result.empty { font-size: 16px; font-weight: 400; color: var(--muted); }
+
+.log { display: grid; gap: 10px; }
+.log-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+#log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 17rem;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+}
+#log li.run {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  gap: 2px 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--paper);
+}
+#log .n { color: var(--muted); }
+#log .out { grid-column: 2; font-weight: 600; }
+#log li.sep { color: var(--muted); padding: 0 8px; }
+#log li.sep::before { content: "— "; }
+#log li.sep::after { content: " —"; }
+#log li.none { color: var(--muted); font-family: var(--font-ui); font-size: 14px; }
+
+details.code { padding: 0; }
+details.code summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  font-weight: 600;
+}
+details.code summary span { font-weight: 400; font-size: 13px; color: var(--muted); }
+.code-body { display: grid; gap: 12px; padding: 0 18px 18px; }
+#code-status {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  font-size: 14px;
+}
+.editor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--paper);
+}
+#gutter, #code {
+  margin: 0;
+  border: 0;
+  padding: 12px 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 20px;
+  font-variant-ligatures: none;
+}
+#gutter {
+  padding-left: 10px;
+  padding-right: 10px;
+  text-align: right;
+  color: var(--muted);
+  user-select: none;
+  border-right: 1px solid var(--line);
+}
+#code {
+  width: 100%;
+  padding-left: 12px;
+  padding-right: 12px;
+  background: var(--surface);
+  resize: none;
+  white-space: pre;
+  overflow-x: auto;
+  overflow-y: hidden;
+  tab-size: 2;
+}
+#code:focus-visible { outline-offset: -2px; }
+
+.review {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.review input {
+  width: 9rem;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+footer { font-size: 13px; color: var(--muted); }
+footer p { margin: 0; }
+
+@media (max-width: 440px) {
+  .masthead h1 { font-size: 26px; }
+  .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .row .bar { grid-column: 1 / -1; }
+  .btn.push { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar span { transition: none; }
+}
+</style>
+</head>
+<body data-build="A">
+<main class="app">
+
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">WeCode practice app · v0.9</p>
+      <h1>Meetup Planner</h1>
+    </div>
+    <div class="build">
+      <div class="switch" role="group" aria-label="Build">
+        <button type="button" id="build-A" data-build="A" aria-pressed="true">Build A</button>
+        <button type="button" id="build-B" data-build="B" aria-pressed="false">Build B</button>
+      </div>
+      <small id="build-note">for ticket #101</small>
+    </div>
+  </header>
+
+  <p class="lede">Which evening should we meet? Type the votes for each evening, then let the planner pick.</p>
+
+  <form class="card votes" id="votes" autocomplete="off">
+    <div class="rows">
+      <div class="row">
+        <label for="Monday">Monday</label>
+        <div class="stepper">
+          <button type="button" data-step="-1" data-for="Monday" aria-label="One vote less for Monday">−</button>
+          <input id="Monday" name="Monday" type="text" inputmode="numeric" maxlength="3" value="0" aria-label="Votes for Monday">
+          <button type="button" data-step="1" data-for="Monday" aria-label="One vote more for Monday">+</button>
+        </div>
+        <div class="bar" aria-hidden="true"><span id="bar-Monday"></span></div>
+      </div>
+      <div class="row">
+        <label for="Tuesday">Tuesday</label>
+        <div class="stepper">
+          <button type="button" data-step="-1" data-for="Tuesday" aria-label="One vote less for Tuesday">−</button>
+          <input id="Tuesday" name="Tuesday" type="text" inputmode="numeric" maxlength="3" value="0" aria-label="Votes for Tuesday">
+          <button type="button" data-step="1" data-for="Tuesday" aria-label="One vote more for Tuesday">+</button>
+        </div>
+        <div class="bar" aria-hidden="true"><span id="bar-Tuesday"></span></div>
+      </div>
+      <div class="row">
+        <label for="Wednesday">Wednesday</label>
+        <div class="stepper">
+          <button type="button" data-step="-1" data-for="Wednesday" aria-label="One vote less for Wednesday">−</button>
+          <input id="Wednesday" name="Wednesday" type="text" inputmode="numeric" maxlength="3" value="0" aria-label="Votes for Wednesday">
+          <button type="button" data-step="1" data-for="Wednesday" aria-label="One vote more for Wednesday">+</button>
+        </div>
+        <div class="bar" aria-hidden="true"><span id="bar-Wednesday"></span></div>
+      </div>
+      <div class="row">
+        <label for="Thursday">Thursday</label>
+        <div class="stepper">
+          <button type="button" data-step="-1" data-for="Thursday" aria-label="One vote less for Thursday">−</button>
+          <input id="Thursday" name="Thursday" type="text" inputmode="numeric" maxlength="3" value="0" aria-label="Votes for Thursday">
+          <button type="button" data-step="1" data-for="Thursday" aria-label="One vote more for Thursday">+</button>
+        </div>
+        <div class="bar" aria-hidden="true"><span id="bar-Thursday"></span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn primary" id="pick">Pick the evening</button>
+      <button type="button" class="btn" id="clear">Clear</button>
+      <button type="button" class="btn push" id="restart">Restart app</button>
+    </div>
+    <p class="hint">Clear empties the boxes. Restart app starts the planner again, like reloading the page.</p>
+  </form>
+
+  <section class="card result" aria-live="polite">
+    <p class="eyebrow">Result</p>
+    <p id="result" class="empty">No result yet. Type some votes and press Pick the evening.</p>
+  </section>
+
+  <section class="card log">
+    <div class="log-head">
+      <p class="eyebrow">Run log</p>
+      <p class="hint">Every run since the app started. Runs are numbered from each restart.</p>
+    </div>
+    <ol id="log"><li class="none">No runs yet.</li></ol>
+  </section>
+
+  <details class="card code" id="code-panel">
+    <summary><b id="code-title">Code for Build A</b><span>Open it when your facilitator says so.</span></summary>
+    <div class="code-body">
+      <p id="code-status">Running the original code of Build A.</p>
+      <div class="editor">
+        <pre id="gutter" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Code for this build"></textarea>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="apply">Run with my changes</button>
+        <button type="button" class="btn" id="restore">Restore original</button>
+      </div>
+      <p class="hint">This is the real code behind the Pick button. Running changed code restarts the app.</p>
+      <div class="review">
+        <label for="review-word">Have a review card? Type its code word to run the colleague's quick fix.</label>
+        <div class="actions">
+          <input id="review-word" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16">
+          <button type="button" class="btn" id="quickfix">Run the quick fix</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <footer>
+    <p>Practice app for WeCode. It contains bugs on purpose.</p>
+  </footer>
+
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var EVENINGS = ["Monday", "Tuesday", "Wednesday", "Thursday"];
+  var SHORT = { Monday: "Mon", Tuesday: "Tue", Wednesday: "Wed", Thursday: "Thu" };
+  var TICKET = { A: "#101", B: "#102" };
+
+  // The two builds, word for word as printed on the code sheets.
+  var ORIGINAL = {
+    A: "const EVENINGS = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\"];\n\n// Step 1: read what the user typed into the four boxes.\nfunction readVotes() {\n  const votes = {};\n  for (const evening of EVENINGS) {\n    votes[evening] = document.getElementById(evening).value;\n  }\n  return votes;\n}\n\n// Step 2: find the evening with the most votes.\nfunction pickWinner(votes) {\n  let winner = EVENINGS[0];\n  for (const evening of EVENINGS) {\n    if (votes[evening] > votes[winner]) {\n      winner = evening;\n    }\n  }\n  return winner;\n}\n\n// Step 3: build the sentence shown on the page.\nfunction announce(votes) {\n  const winner = pickWinner(votes);\n  return winner + \" wins with \" + votes[winner] + \" votes.\";\n}",
+    B: "const EVENINGS = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\"];\n\nlet winner = EVENINGS[0];   // the best evening so far\nlet best = 0;               // its number of votes\n\n// Step 1: read what the user typed into the four boxes.\nfunction readVotes() {\n  const votes = {};\n  for (const evening of EVENINGS) {\n    votes[evening] = Number(document.getElementById(evening).value);\n  }\n  return votes;\n}\n\n// Step 2: find the evening with the most votes.\nfunction pickWinner(votes) {\n  for (const evening of EVENINGS) {\n    if (votes[evening] > best) {\n      best = votes[evening];\n      winner = evening;\n    }\n  }\n  return winner;\n}\n\n// Step 3: build the sentence shown on the page.\nfunction announce(votes) {\n  return pickWinner(votes) + \" wins with \" + best + \" votes.\";\n}"
+  };
+
+  // The colleague's quick fixes from the review cards.
+  var QUICK = {
+    A: "const EVENINGS = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\"];\n\n// Step 1: read what the user typed into the four boxes.\nfunction readVotes() {\n  const votes = {};\n  for (const evening of EVENINGS) {\n    votes[evening] = document.getElementById(evening).value;\n  }\n  return votes;\n}\n\n// Step 2: find the evening with the most votes.\nfunction pickWinner(votes) {\n  let winner = EVENINGS[0];\n  for (const evening of EVENINGS) {\n    if (votes[evening].length > votes[winner].length ||\n        votes[evening] > votes[winner]) {\n      winner = evening;\n    }\n  }\n  return winner;\n}\n\n// Step 3: build the sentence shown on the page.\nfunction announce(votes) {\n  const winner = pickWinner(votes);\n  return winner + \" wins with \" + votes[winner] + \" votes.\";\n}",
+    B: "const EVENINGS = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\"];\n\nlet winner = EVENINGS[0];   // the best evening so far\nlet best = 0;               // its number of votes\n\n// Step 1: read what the user typed into the four boxes.\nfunction readVotes() {\n  const votes = {};\n  for (const evening of EVENINGS) {\n    votes[evening] = Number(document.getElementById(evening).value);\n  }\n  return votes;\n}\n\n// Step 2: find the evening with the most votes.\nfunction pickWinner(votes) {\n  if (votes[winner] < best) {   // quick fix\n    best = votes[winner];\n  }\n  for (const evening of EVENINGS) {\n    if (votes[evening] > best) {\n      best = votes[evening];\n      winner = evening;\n    }\n  }\n  return winner;\n}\n\n// Step 3: build the sentence shown on the page.\nfunction announce(votes) {\n  return pickWinner(votes) + \" wins with \" + best + \" votes.\";\n}"
+  };
+  var CODE_WORD = "MAPLE";
+
+  // The same builds as ordinary code, so the page can run them anywhere.
+  // Each factory runs once per start of the app; its functions run on every click.
+  var NATIVE = {
+    A: function () {
+      const EVENINGS = ["Monday", "Tuesday", "Wednesday", "Thursday"];
+
+      // Step 1: read what the user typed into the four boxes.
+      function readVotes() {
+        const votes = {};
+        for (const evening of EVENINGS) {
+          votes[evening] = document.getElementById(evening).value;
+        }
+        return votes;
+      }
+
+      // Step 2: find the evening with the most votes.
+      function pickWinner(votes) {
+        let winner = EVENINGS[0];
+        for (const evening of EVENINGS) {
+          if (votes[evening] > votes[winner]) {
+            winner = evening;
+          }
+        }
+        return winner;
+      }
+
+      // Step 3: build the sentence shown on the page.
+      function announce(votes) {
+        const winner = pickWinner(votes);
+        return winner + " wins with " + votes[winner] + " votes.";
+      }
+      return { readVotes: readVotes, announce: announce };
+    },
+    B: function () {
+      const EVENINGS = ["Monday", "Tuesday", "Wednesday", "Thursday"];
+
+      let winner = EVENINGS[0];   // the best evening so far
+      let best = 0;               // its number of votes
+
+      // Step 1: read what the user typed into the four boxes.
+      function readVotes() {
+        const votes = {};
+        for (const evening of EVENINGS) {
+          votes[evening] = Number(document.getElementById(evening).value);
+        }
+        return votes;
+      }
+
+      // Step 2: find the evening with the most votes.
+      function pickWinner(votes) {
+        for (const evening of EVENINGS) {
+          if (votes[evening] > best) {
+            best = votes[evening];
+            winner = evening;
+          }
+        }
+        return winner;
+      }
+
+      // Step 3: build the sentence shown on the page.
+      function announce(votes) {
+        return pickWinner(votes) + " wins with " + best + " votes.";
+      }
+      return { readVotes: readVotes, announce: announce };
+    }
+  };
+  var NATIVE_QUICK = {
+    A: function () {
+      const EVENINGS = ["Monday", "Tuesday", "Wednesday", "Thursday"];
+
+      // Step 1: read what the user typed into the four boxes.
+      function readVotes() {
+        const votes = {};
+        for (const evening of EVENINGS) {
+          votes[evening] = document.getElementById(evening).value;
+        }
+        return votes;
+      }
+
+      // Step 2: find the evening with the most votes.
+      function pickWinner(votes) {
+        let winner = EVENINGS[0];
+        for (const evening of EVENINGS) {
+          if (votes[evening].length > votes[winner].length ||
+              votes[evening] > votes[winner]) {
+            winner = evening;
+          }
+        }
+        return winner;
+      }
+
+      // Step 3: build the sentence shown on the page.
+      function announce(votes) {
+        const winner = pickWinner(votes);
+        return winner + " wins with " + votes[winner] + " votes.";
+      }
+      return { readVotes: readVotes, announce: announce };
+    },
+    B: function () {
+      const EVENINGS = ["Monday", "Tuesday", "Wednesday", "Thursday"];
+
+      let winner = EVENINGS[0];   // the best evening so far
+      let best = 0;               // its number of votes
+
+      // Step 1: read what the user typed into the four boxes.
+      function readVotes() {
+        const votes = {};
+        for (const evening of EVENINGS) {
+          votes[evening] = Number(document.getElementById(evening).value);
+        }
+        return votes;
+      }
+
+      // Step 2: find the evening with the most votes.
+      function pickWinner(votes) {
+        if (votes[winner] < best) {   // quick fix
+          best = votes[winner];
+        }
+        for (const evening of EVENINGS) {
+          if (votes[evening] > best) {
+            best = votes[evening];
+            winner = evening;
+          }
+        }
+        return winner;
+      }
+
+      // Step 3: build the sentence shown on the page.
+      function announce(votes) {
+        return pickWinner(votes) + " wins with " + best + " votes.";
+      }
+      return { readVotes: readVotes, announce: announce };
+    }
+  };
+
+  var state = {
+    build: "A",
+    running: { A: ORIGINAL.A, B: ORIGINAL.B },   // the code that runs for each build
+    draft: { A: ORIGINAL.A, B: ORIGINAL.B },     // what is typed in the code box
+    api: null,
+    run: 0,
+    canEdit: true
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  // ---- running changed code --------------------------------------------------------------
+  var TAIL = "\n;return { readVotes: readVotes, announce: announce };";
+
+  function compileByScript(source) {
+    var key = "__meetupPlannerBuild";
+    var message = null;
+    function onError(event) {
+      message = event.message || "The code could not be read.";
+      event.preventDefault();
+    }
+    window[key] = undefined;
+    window.addEventListener("error", onError);
+    var tag = document.createElement("script");
+    tag.textContent = "window." + key + " = (function () {\n\"use strict\";\n" + source + TAIL + "\n})();";
+    document.head.appendChild(tag);
+    document.head.removeChild(tag);
+    window.removeEventListener("error", onError);
+    var api = window[key];
+    window[key] = undefined;
+    if (!api) {
+      var err = new Error(message || "blocked");
+      err.blocked = !message;
+      throw err;
+    }
+    return api;
+  }
+
+  function compile(source) {
+    var make;
+    try {
+      make = new Function("\"use strict\";\n" + source + TAIL);
+    } catch (err) {
+      if (err instanceof EvalError) { return compileByScript(source); }
+      throw err;
+    }
+    return make();
+  }
+
+  function explain(err) {
+    var text = String((err && err.message) || err);
+    if (/(readVotes|announce) is not defined/.test(text) || /Can't find variable: (readVotes|announce)/.test(text)) {
+      return "the code must still contain the functions readVotes and announce";
+    }
+    return text;
+  }
+
+  // ---- the app -----------------------------------------------------------------------------
+  function start() {
+    var b = state.build;
+    if (state.running[b] === ORIGINAL[b]) {
+      state.api = NATIVE[b]();
+    } else if (state.running[b] === QUICK[b]) {
+      state.api = NATIVE_QUICK[b]();
+    } else {
+      try {
+        state.api = compile(state.running[b]);
+      } catch (err) {
+        state.running[b] = ORIGINAL[b];
+        state.api = NATIVE[b]();
+      }
+    }
+    state.run = 0;
+  }
+
+  function rawBoxes() {
+    return EVENINGS.map(function (e) { return $(e).value; });
+  }
+
+  function drawBars() {
+    var numbers = rawBoxes().map(function (v) { return parseInt(v, 10) || 0; });
+    var top = Math.max.apply(null, numbers.concat([1]));
+    EVENINGS.forEach(function (e, i) {
+      $("bar-" + e).style.width = (100 * numbers[i] / top) + "%";
+    });
+  }
+
+  function setBoxes(value) {
+    EVENINGS.forEach(function (e) { $(e).value = value; });
+    drawBars();
+  }
+
+  function showResult(text, empty) {
+    var el = $("result");
+    el.textContent = text;
+    el.className = empty ? "empty" : "";
+  }
+
+  function noResult() {
+    showResult("No result yet. Type some votes and press Pick the evening.", true);
+  }
+
+  function logLine(node) {
+    var log = $("log");
+    var none = log.querySelector(".none");
+    if (none) { log.removeChild(none); }
+    log.appendChild(node);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function logRun(boxes, sentence) {
+    var li = document.createElement("li");
+    li.className = "run";
+    var n = document.createElement("span");
+    n.className = "n";
+    n.textContent = "#" + state.run;
+    var input = document.createElement("span");
+    input.className = "in";
+    input.textContent = EVENINGS.map(function (e, i) {
+      return SHORT[e] + " " + (boxes[i] === "" ? "(empty)" : boxes[i]);
+    }).join(" · ");
+    var out = document.createElement("span");
+    out.className = "out";
+    out.textContent = "→ " + sentence;
+    li.appendChild(n);
+    li.appendChild(input);
+    li.appendChild(out);
+    logLine(li);
+  }
+
+  function logNote(text) {
+    var li = document.createElement("li");
+    li.className = "sep";
+    li.textContent = text;
+    logLine(li);
+  }
+
+  function emptyLog() {
+    $("log").innerHTML = "<li class=\"none\">No runs yet.</li>";
+  }
+
+  function pick() {
+    var boxes = rawBoxes();
+    var sentence;
+    try {
+      sentence = String(state.api.announce(state.api.readVotes()));
+    } catch (err) {
+      sentence = "The code stopped with an error: " + explain(err);
+    }
+    state.run += 1;
+    showResult(sentence, false);
+    logRun(boxes, sentence);
+  }
+
+  function clearBoxes() {
+    setBoxes("0");
+    noResult();
+    logNote("Clear pressed");
+  }
+
+  function restart(note) {
+    start();
+    setBoxes("0");
+    noResult();
+    logNote(note || "App restarted");
+  }
+
+  // ---- the code panel ------------------------------------------------------------------------
+  function drawGutter() {
+    var lines = $("code").value.split("\n").length;
+    var numbers = [];
+    for (var i = 1; i <= lines; i += 1) { numbers.push(i); }
+    $("gutter").textContent = numbers.join("\n");
+    $("code").rows = lines;
+  }
+
+  function codeStatus(text) { $("code-status").textContent = text; }
+
+  function describeCode() {
+    var b = state.build;
+    if (state.canEdit && state.draft[b] !== state.running[b]) {
+      codeStatus("You have changes that are not running yet. Press Run with my changes.");
+    } else if (state.running[b] === QUICK[b]) {
+      codeStatus("Running the colleague's quick fix for Build " + b + ". Press Restore original to go back.");
+    } else if (state.running[b] !== ORIGINAL[b]) {
+      codeStatus("Running your changed code for Build " + b + ".");
+    } else if (!state.canEdit) {
+      codeStatus("This viewer does not let changed code run. To change the code, open the file version of this page. Running the original code of Build " + b + ".");
+    } else {
+      codeStatus("Running the original code of Build " + b + ".");
+    }
+  }
+
+  function showCode() {
+    var b = state.build;
+    $("code-title").textContent = "Code for Build " + b;
+    $("code").value = state.draft[b];
+    $("code").readOnly = !state.canEdit;
+    $("apply").disabled = !state.canEdit;
+    drawGutter();
+    describeCode();
+  }
+
+  function applyCode() {
+    var b = state.build;
+    var source = $("code").value;
+    state.draft[b] = source;
+    if (source === ORIGINAL[b] || source === QUICK[b]) {
+      state.running[b] = source;
+      restart(source === ORIGINAL[b] ? "Original code, app restarted" : "Quick fix loaded, app restarted");
+      describeCode();
+      return;
+    }
+    try {
+      compile(source);
+    } catch (err) {
+      if (err && err.blocked) {
+        state.canEdit = false;
+        showCode();
+        return;
+      }
+      codeStatus("Your code could not run: " + explain(err) + ". The planner keeps running the code from before.");
+      return;
+    }
+    state.running[b] = source;
+    restart("Code changed, app restarted");
+    describeCode();
+  }
+
+  function restoreCode() {
+    var b = state.build;
+    state.draft[b] = ORIGINAL[b];
+    state.running[b] = ORIGINAL[b];
+    $("code").value = ORIGINAL[b];
+    drawGutter();
+    restart("Original code, app restarted");
+    describeCode();
+  }
+
+  function runQuickFix() {
+    var b = state.build;
+    var word = $("review-word").value.replace(/\s+/g, "").toUpperCase();
+    if (word !== CODE_WORD) {
+      codeStatus("That is not the code word on the review card. Check the card and try again.");
+      return;
+    }
+    state.draft[b] = QUICK[b];
+    state.running[b] = QUICK[b];
+    $("code").value = QUICK[b];
+    drawGutter();
+    restart("Quick fix loaded, app restarted");
+    describeCode();
+  }
+
+  // ---- switching builds --------------------------------------------------------------------------
+  function chooseBuild(b) {
+    state.draft[state.build] = $("code").value;
+    state.build = b;
+    document.body.setAttribute("data-build", b);
+    $("build-A").setAttribute("aria-pressed", String(b === "A"));
+    $("build-B").setAttribute("aria-pressed", String(b === "B"));
+    $("build-note").textContent = "for ticket " + TICKET[b];
+    start();
+    setBoxes("0");
+    noResult();
+    emptyLog();
+    showCode();
+  }
+
+  // ---- wiring ----------------------------------------------------------------------------------------
+  $("votes").addEventListener("submit", function (event) {
+    event.preventDefault();
+    pick();
+  });
+  $("clear").addEventListener("click", clearBoxes);
+  $("restart").addEventListener("click", function () { restart(); });
+  $("apply").addEventListener("click", applyCode);
+  $("restore").addEventListener("click", restoreCode);
+  $("quickfix").addEventListener("click", runQuickFix);
+  $("review-word").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") { event.preventDefault(); runQuickFix(); }
+  });
+  $("build-A").addEventListener("click", function () { if (state.build !== "A") { chooseBuild("A"); } });
+  $("build-B").addEventListener("click", function () { if (state.build !== "B") { chooseBuild("B"); } });
+
+  EVENINGS.forEach(function (e) {
+    $(e).addEventListener("input", function () {
+      var digits = $(e).value.replace(/[^0-9]/g, "");
+      if (digits !== $(e).value) { $(e).value = digits; }
+      drawBars();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-step]"), function (button) {
+    button.addEventListener("click", function () {
+      var box = $(button.getAttribute("data-for"));
+      var next = (parseInt(box.value, 10) || 0) + Number(button.getAttribute("data-step"));
+      box.value = String(Math.max(0, Math.min(999, next)));
+      drawBars();
+    });
+  });
+  $("code").addEventListener("input", function () {
+    state.draft[state.build] = $("code").value;
+    drawGutter();
+    describeCode();
+  });
+
+  // Can this viewer run changed code at all? (The two original builds never need it.)
+  try {
+    compile("function readVotes() { return {}; }\nfunction announce() { return \"\"; }");
+  } catch (err) {
+    state.canEdit = false;
+  }
+
+  start();
+  drawBars();
+  showCode();
+})();
+</script>
+</body>
+</html>

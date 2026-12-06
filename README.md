@@ -25,6 +25,8 @@ Your job: find out **exactly when** it goes wrong and **why**, and write a bug r
 
 The same code is in this repository: [`src/build-a.js`](src/build-a.js) and [`src/build-b.js`](src/build-b.js).
 
+The whole app is in [`app/index.html`](app/index.html), the same page as the live link. You can also download it and open it in your browser.
+
 ## Team A · Build A · Ticket #101
 
 ### The wrong evening wins

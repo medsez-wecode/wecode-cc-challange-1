@@ -1,0 +1,64 @@
+name: My answer
+description: Hand in your bug report. One issue per ticket.
+title: "Answer: your name · #101"
+labels: ["answer"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Work alone. Read other people's answers only after you have posted yours.
+  - type: dropdown
+    id: ticket
+    attributes:
+      label: Ticket
+      options:
+        - "#101 · Build A · The wrong evening wins"
+        - "#102 · Build B · Same numbers, different answers"
+    validations:
+      required: true
+  - type: textarea
+    id: shortest-example
+    attributes:
+      label: 1. Shortest example
+      description: The fewest steps that show the bug. Step 1 is always "Press Restart app". What should the planner say, and what does it say?
+      value: |
+        1. Press **Restart app**.
+        2.
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: 2. Your rule
+      description: The planner gets it wrong exactly when … and it gets it right when …
+    validations:
+      required: true
+  - type: textarea
+    id: cause
+    attributes:
+      label: 3. Cause
+      description: Which line or lines of the code, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: 4. Fix
+      description: What should the planner do instead? Exact steps, in plain words.
+    validations:
+      required: true
+  - type: textarea
+    id: level-up
+    attributes:
+      label: Level up (optional)
+      description: Did you change the code in the app's Code panel? Paste your change and say how you tested it.
+      render: javascript
+  - type: checkboxes
+    id: before-you-send
+    attributes:
+      label: Before you send
+      options:
+        - label: I pressed Restart app and followed my own steps exactly as written. I got the same result.
+          required: true
+        - label: I can explain my answer at the review.
+          required: true

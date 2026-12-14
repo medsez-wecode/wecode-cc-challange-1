@@ -8,9 +8,11 @@
 
 Meet the **Meetup Planner**: you type in the votes for each evening, and it names the winner. It works. Mostly.
 
-Two users have sent us bug tickets. Each team gets one ticket and its own build of the app.
+Two users have sent us bug tickets, one for each build of the app.
 
-Your job: find out **exactly when** it goes wrong and **why**, and write a bug report so exact that the other team can reproduce your bug without asking you.
+Your job: pick a ticket, find out **exactly when** the planner goes wrong and **why**, and write a bug report so exact that anyone can reproduce the bug without asking you.
+
+This is a **solo** challenge: everyone works alone.
 
 ## The app
 
@@ -27,36 +29,34 @@ The same code is in this repository: [`src/build-a.js`](src/build-a.js) and [`sr
 
 The whole app is in [`app/index.html`](app/index.html), the same page as the live link. You can also download it and open it in your browser.
 
-## Team A · Build A · Ticket #101
+## Ticket #101 · Build A
 
 ### The wrong evening wins
 
 > **From Aino:** "Our vote: Monday 4, Tuesday 9, Wednesday 7, Thursday 12. Thursday clearly has the most votes, but the planner says Tuesday wins with 9 votes. I checked my typing three times. Last month, with a smaller group (3, 5, 2, 8), it worked perfectly."
 
-**Your mission:** Find out exactly when the planner goes wrong, and why. Then write a bug report so exact that the other team can reproduce your bug without asking you.
-
 In the app, use **Build A**.
 
-## Team B · Build B · Ticket #102
+## Ticket #102 · Build B
 
 ### Same numbers, different answers
 
 > **From Marco:** "First count: Monday 4, Tuesday 9, Wednesday 7, Thursday 12. The planner said Thursday wins with 12 votes. Fine. Then I corrected Thursday to 8 and pressed the button again: still Thursday, with 12 votes. There is no 12 on my screen! Clear didn't help. My friend typed the same numbers on her laptop and got Tuesday."
 
-**Your mission:** Find out exactly when the planner goes wrong, and why. Then write a bug report so exact that the other team can reproduce your bug without asking you.
-
 In the app, use **Build B**.
 
 ## How to work
 
-1. **Explore:** use the app from the outside only. No code yet: reproduce the ticket, then hunt for the shortest example.
-2. **Build:** read the code of your build. Find the cause and fill in the bug report.
-3. **Test:** swap reports. The other team follows your report exactly as written, with no questions.
-4. **Review:** a quick fix will arrive during the session. Would you ship it? Find one test that proves your answer.
+1. **Choose:** take one ticket. Solving the other one too is a level up.
+2. **Explore:** use the app from the outside only. No code yet: reproduce the ticket, then hunt for the shortest example.
+3. **Read the code:** read the code of your build and find the cause.
+4. **Test your report:** press **Restart app** and follow your own steps exactly as written, as if you had never seen the bug. You must get the same result.
+5. **Hand in:** [open your answer issue](https://github.com/medsez-wecode/wecode-cc-challange-1/issues/new?template=answer.yml) and answer the four questions below. One issue per ticket.
+6. **Review:** at the review we look at a quick fix together. Would you ship it? Bring one test that proves your answer.
 
 ## Your bug report
 
-Answer these four questions for your build.
+Answer these four questions for your ticket.
 
 1. **Shortest example:** the fewest steps that show the bug. Step 1 is always: press **Restart app**. What should the planner say, and what does it say?
 2. **Your rule:** the planner gets it wrong exactly when … and it gets it right when …
@@ -65,7 +65,9 @@ Answer these four questions for your build.
 
 **Exact steps:** one action per step · say what to type and what to press · no "obviously" · someone who has never seen your screen must get the same result.
 
-**Level up (optional):** fix the code in the app's Code panel, then run your shortest example again.
+**Level up (optional):** solve the other ticket too, or fix the code in the app's Code panel and run your shortest example again.
+
+**Fair play:** read other people's answer issues only after you have posted yours.
 
 ## How to read the code
 
